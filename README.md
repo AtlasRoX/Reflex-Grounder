@@ -208,24 +208,6 @@ python -m reflex_grounder.bench --model prior --model bundled --model build/grou
 
 On AndroidControl, "right" means the tap lands inside the labelled element.
 
-## Figures
-
-Every image in this README is drawn by Python from the files in this repository:
-
-```bash
-pip install .[figures]
-python tools/curves.py --androidcontrol datasets/androidcontrol   # threshold and latency data, into benchmarks/curves.json
-python tools/make_figures.py                                      # docs/images/*.png
-```
-
-The figures are set in Google Sans and Google Sans Code. The script looks for them in the system and user font folders. If it cannot find them, it uses DejaVu Sans.
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -t .
-```
-
 ## Limits
 
 - Only words. It does not read pixels, so an unlabelled icon with no useful resource id cannot be found. Use a vision model for those.
