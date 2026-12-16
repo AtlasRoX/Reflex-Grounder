@@ -26,6 +26,7 @@ Issues = "https://github.com/AtlasRoX/Reflex-Grounder/issues"
 
 [project.optional-dependencies]
 train = ["numpy>=1.24"]
+figures = ["matplotlib>=3.7", "numpy>=1.24"]
 
 [project.scripts]
 reflex-grounder-bench = "reflex_grounder.bench:main"

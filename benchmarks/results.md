@@ -24,6 +24,8 @@ Data:
   - These labels are noisy, so the precision here is a lower bound. Many counted errors are taps on a card's title when the human
     tapped the card's picture.
 
+<p align="center"><img src="../docs/images/kinds.png" alt="Synthetic coverage by kind of query" width="85%"></p>
+
 ### synthetic (unseen apps)
 
 | model | slice | n | top1 | coverage | precision | absent_act |
