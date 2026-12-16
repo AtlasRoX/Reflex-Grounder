@@ -218,6 +218,8 @@ python tools/curves.py --androidcontrol datasets/androidcontrol   # threshold an
 python tools/make_figures.py                                      # docs/images/*.png
 ```
 
+The figures are set in Google Sans and Google Sans Code. The script looks for them in the system and user font folders. If it cannot find them, it uses DejaVu Sans.
+
 ## Tests
 
 ```bash
