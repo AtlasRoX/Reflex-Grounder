@@ -2,5 +2,5 @@
 from .features import NAMES, SET_ID, Query
 from .grounder import Candidate, Grounder, Grounding, Scorer, softmax_with_none
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["Grounder", "Grounding", "Candidate", "Scorer", "Query", "softmax_with_none", "NAMES", "SET_ID", "__version__"]

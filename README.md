@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/dependencies-none-brightgreen" alt="No dependencies">
-  <img src="https://img.shields.io/badge/model-v0.2-informational" alt="Model v0.2">
+  <img src="https://img.shields.io/badge/model-v0.3-informational" alt="Model v0.3">
 </p>
 
 # Reflex Grounder
@@ -53,20 +53,25 @@ Measured on data never used in training (details in [benchmarks/results.md](benc
 
 | | synthetic coverage | synthetic precision | acted when absent | AndroidControl test top1 | AndroidControl coverage | AndroidControl precision |
 |---|---|---|---|---|---|---|
-| prior (no training) | 0.646 | 1.000 | 0 | 0.687 | 0.505 | 0.940 |
-| v0.1 | 0.796 | 0.999 | 0 | 0.721 | **0.571** | 0.951 |
-| **v0.2 (bundled)** | **0.852** | **0.9998** | 0 | **0.730** | 0.556 | **0.959** |
+| prior (no training) | 0.662 | 0.9989 | 0 | 0.687 | 0.505 | 0.941 |
+| v0.1 | 0.802 | 0.9959 | 0.004 | 0.721 | **0.571** | 0.951 |
+| v0.2 | **0.864** | 0.9991 | 0 | **0.730** | 0.557 | 0.959 |
+| **v0.3 (bundled)** | 0.857 | **0.9998** | 0 | 0.725 | 0.559 | **0.961** |
 
-- **Synthetic:** 15,000 cases from apps never used in training, with exact labels.
+- **Synthetic:** 14,999 cases across 31 screen kinds, from apps never used in training, with exact labels.
 - **AndroidControl:** the 4,436 test-split click steps whose instruction names the target in words.
   - Precision there is a lower bound: a tap on a card's title counts as wrong when the human tapped the card's picture.
-  - On the app_unseen split, v0.2 reaches top1 0.757 and precision 0.974.
+  - On the app_unseen split, v0.3 reaches top1 0.743 and precision 0.971.
+- **v0.3 over v0.2:** 16 new screen kinds from real phone tasks (calculator, video search, chat search, new chat, SMS
+  thread, dialer, browser, cart, email, notes, timer, camera, app store, calendar event, About device). Two new matching rules: a
+  word inside its own negation does not count ("Install" never matches "Uninstall"), and a word inside a squashed name must start
+  at a word ("cast" no longer matches "Podcasts"). Synthetic precision rises from 0.9991 to 0.9998; synthetic coverage falls 0.7
+  points because the threshold rose from 0.87 to 0.90 to keep real-screen precision at least at v0.2's.
 - **v0.2 over v0.1:** a new feature, `missing_word`, stops a shared verb from carrying a different object ("Add Alarm" no
-  longer lands on "Add network"). It trades 1.5 points of real coverage for precision, and lifts synthetic typo coverage from
-  0.55 to 0.82.
+  longer lands on "Add network").
 - **Coverage** is the share of cases the grounder acts on correctly. The rest go back to the planner, which is the point: it acts
   only when it is sure.
-- **Speed:** 2.0 ms median and 5.6 ms at the 95th percentile per real screen, in pure Python, including indexing the screen.
+- **Speed:** 2.5 ms median and 7.6 ms at the 95th percentile per real screen, in pure Python, including indexing the screen.
   Time grows linearly with the number of elements.
 
 The threshold sets the trade-off. Raising it buys precision with coverage:
@@ -160,9 +165,10 @@ Feature names, order and set id (`g1-e222a920`) are in `reflex_grounder/features
 
 Two sources, both turned into training samples by `reflex_grounder.build`:
 
-1. **Synthetic screens** from the Eidas generator: 60,000 training cases in `data/synthetic-train.jsonl.gz` and 15,000 benchmark
+1. **Synthetic screens** from the Eidas generator: 123,982 training cases in `data/synthetic-train.jsonl.gz` and 14,999 benchmark
    cases in `benchmarks/data/`.
-   - 15 kinds of screen (settings, chat, dialog, login, feed, player, ...) across thousands of made-up app styles.
+   - 31 kinds of screen (settings, chat, dialog, login, feed, player, calculator, dialer, SMS thread, video search, cart, camera,
+     ...) across thousands of made-up app styles.
    - Case kinds: exact, prefix, typo, synonym, role, icon, near-label, field, absent.
    - Labels are exact.
 2. **[AndroidControl](https://github.com/google-research/google-research/tree/master/android_control)** (Google Research, Apache 2.0):
@@ -186,14 +192,17 @@ python -m reflex_grounder.data.androidcontrol --out datasets/androidcontrol --sh
 python -m reflex_grounder.build --out build/train.jsonl \
     --synthetic data/synthetic-train.jsonl.gz --androidcontrol datasets/androidcontrol --split train
 python -m reflex_grounder.trainer build/train.jsonl --out build/grounder.json --target-precision 0.999 \
-    --calibrate-exclude androidcontrol --max-absent-accept 0.001 --source-weight androidcontrol=0.3
+    --calibrate-exclude androidcontrol --max-absent-accept 0.001 --source-weight androidcontrol=0.5 \
+    --source-min-precision androidcontrol=0.9744
 ```
 
 - Validation holds out whole apps.
 - The threshold is the lowest one that reaches the target precision on held-out apps. `--calibrate-exclude androidcontrol` picks
   it on the clean synthetic labels only.
 - Safety bounds are on by default (`DEFAULT_BOUNDS` in `trainer.py`).
-- `--source-weight androidcontrol=0.3` lowers the pull of the noisy labels.
+- `--source-weight androidcontrol=0.5` lowers the pull of the noisy labels.
+- `--source-min-precision androidcontrol=0.9744` raises the threshold until precision on held-out real apps reaches that value.
+  0.9744 is what v0.2 reached on the same apps, so a release never trades real precision for coverage.
 - This exact command reproduces `model/grounder.json`.
 
 Samples recorded on a device by Eidas use the same format and can be added to the list.

@@ -54,6 +54,15 @@ TABLE: dict[str, list[str]] = {
     "play": ["play"],
     "shuffle": ["shuffle", "shuffle play"],
     "voice": ["voice", "voice search", "voice input", "mic", "microphone"],
+    # phone makers word the same page differently ("About phone" on one, "About device" on another)
+    "about_device": ["about phone", "about device", "about tablet", "about this phone", "phone info", "device info"],
+    # starting a new conversation or mail; longer than the "new" of add, so "new chat" is this and not "add"
+    "compose": ["compose", "start chat", "new chat", "new conversation", "start conversation", "write email", "compose email", "new email"],
+    # calculator keys, named in words by accessibility ("Equals", "Multiply") and by planners ("times", "equal")
+    "equals": ["equals", "equal", "equal to"],
+    "multiply": ["multiply", "multiplied by", "times", "multiplication"],
+    "divide": ["divide", "divided by", "division"],
+    "capture": ["shutter", "take photo", "take picture", "take a photo", "take a picture", "capture"],
 }
 
 _PAIRS = [

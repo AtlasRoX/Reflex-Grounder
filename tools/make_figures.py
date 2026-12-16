@@ -41,7 +41,7 @@ INK, INK2, INK3 = "#191919", "#5f6368", "#9aa0a6"
 GRID, RULE, SURFACE = "#eceff3", "#d5dae1", "#ffffff"
 CARD, CARD_EDGE = "#f8f9fb", "#dfe3e8"
 NAVY, NAVY2, NAVY_EDGE, NAVY_TEXT, NAVY_MUTED, GLOW = "#0b1726", "#13243a", "#2d4a70", "#dce6f3", "#8aa3c2", "#7fb6f2"
-MODELS = [("v0.2", "v0.2 (released)", BLUE), ("v0.1", "v0.1", ORANGE), ("prior", "prior (no training)", AQUA)]
+MODELS = [("v0.3", "v0.3 (released)", BLUE), ("v0.2", "v0.2", ORANGE), ("prior", "prior (no training)", AQUA)]
 RELEASED = MODELS[0][0]
 _MODEL = json.loads(Path("model/grounder.json").read_text(encoding="utf-8"))
 N_FEATURES = len(_MODEL["features"])
@@ -278,15 +278,15 @@ def data_pipeline() -> None:
     card(ax, xs[0], y1, cw, ch, "AndroidControl", ["15,283 episodes", "833 apps, 50 GB"], accent=INK3)
     card(ax, xs[1], y1, cw, ch, "Stream converter", ["drops screenshots,", "keeps 80 MB of trees"], accent=BLUE)
     card(ax, xs[2], y1, cw, ch, "Query extraction", ['"Click on the Save', 'button"  →  save'], accent=BLUE)
-    card(ax, xs[0], y2, cw, ch, "Synthetic screens", ["15 screen kinds,", "thousands of styles"], accent=INK3)
+    card(ax, xs[0], y2, cw, ch, "Synthetic screens", ["31 screen kinds,", "thousands of styles"], accent=INK3)
     card(ax, xs[1], y2, cw, ch, "Cases", ["exact, typo, synonym,", "role, icon, absent"], accent=BLUE)
-    card(ax, xs[2], y2, cw, ch, "Samples", ["56,087 synthetic", "30,170 real (train)"], accent=BLUE)
+    card(ax, xs[2], y2, cw, ch, "Samples", ["117,182 synthetic", "30,176 real (train)"], accent=BLUE)
     tx, tw, th = 6.38, 1.4, 1.6
     ty = (y2 + y1 + ch) / 2 - th / 2
     card(ax, tx, ty, tw, th, "Trainer", ["listwise loss", "safety bounds", "held-out apps"], accent=BLUE)
     mx = 8.2
     card(ax, mx, y1, 1.35, ch, "Model", ["grounder.json", "under 2 KB"], accent=AQUA)
-    card(ax, mx, y2, 1.35, ch, "Benchmark", ["4,436 real steps", "15,000 synthetic"], accent=ORANGE)
+    card(ax, mx, y2, 1.35, ch, "Benchmark", ["4,436 real steps", "14,999 synthetic"], accent=ORANGE)
     arrow(ax, (xs[0] + cw, y1 + ch / 2), (xs[1], y1 + ch / 2))
     arrow(ax, (xs[1] + cw, y1 + ch / 2), (xs[2], y1 + ch / 2))
     arrow(ax, (xs[2] + cw / 2, y1), (xs[2] + cw / 2, y2 + ch))
@@ -305,7 +305,7 @@ def results_bars(results: dict) -> None:
                ("androidcontrol test", "coverage", "Real screens\ncoverage"), ("androidcontrol test", "precision", "Real screens\nprecision")]
     fig, ax = plt.subplots(figsize=(WIDTH, 5.4))
     top = heading(fig, "Results on data never used in training",
-                  "Share of cases. Real: 4,436 AndroidControl test steps. Synthetic: 15,000 cases from unseen apps.")
+                  "Share of cases. Real: 4,436 AndroidControl test steps. Synthetic: 14,999 cases from unseen apps.")
     legend_row(fig, top + 0.2, [(label, color) for _, label, color in MODELS])
     area(fig, top + 0.6, bottom_in=1.05, left_in=0.95)
     x = np.arange(len(metrics))

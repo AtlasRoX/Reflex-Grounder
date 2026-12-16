@@ -112,6 +112,16 @@ class ElementText:
         self.words = self.tokens | self.id_tokens
         # name and hint without spaces, so "wifi" is found in "Wi-Fi" ("wi fi")
         self.squashed = self.norm.replace(" ", "") + " " + (self.hint or "").replace(" ", "")
+        # where each word of name and hint starts in squashed: a word found there must start at one ("cast" is not in "Podcasts")
+        starts: set[int] = set()
+        pos = 0
+        for part in (self.norm, self.hint or ""):
+            for w in part.split(" "):
+                if w:
+                    starts.add(pos)
+                    pos += len(w)
+            pos += 1
+        self.word_starts = starts
 
 
 def _height(e: dict) -> int:
@@ -270,10 +280,27 @@ def _missing(q: QueryIndex, e: ElementText) -> float:
     return miss / len(q.content)
 
 
+def _in_squashed(t: str, e: ElementText) -> bool:
+    """t appears in the squashed name or hint starting where a word starts ("wifi" in "Wi-Fi", not "cast" in "Podcasts")."""
+    i = e.squashed.find(t)
+    while i >= 0:
+        if i in e.word_starts:
+            return True
+        i = e.squashed.find(t, i + 1)
+    return False
+
+
+# Prefixes that turn a word into its opposite: un-install, dis-connect, de-select, non-stop.
+_NEGATING = ("un", "dis", "de", "non")
+
+
 def _carried(t: str, e: ElementText) -> bool:
     if t in e.words:
         return True
-    if len(t) >= 3 and t in e.squashed:
+    # "Uninstall" holds "install" but means the opposite: a word inside its own negation is not carried
+    if any(p + t in e.words for p in _NEGATING):
+        return False
+    if len(t) >= 3 and _in_squashed(t, e):
         return True
     for u in e.words:
         if len(t) >= 3 and len(u) >= 3 and (u.startswith(t) or t.startswith(u)):

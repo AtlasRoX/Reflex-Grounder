@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from reflex_grounder.data.cases import androidcontrol, inside, synthetic  # noqa: E402
 from reflex_grounder.grounder import Grounder, Scorer  # noqa: E402
 
-MODELS = {"prior": None, "v0.1": "benchmarks/models/v0.1.json", "v0.2": "model/grounder.json"}
+MODELS = {"prior": None, "v0.2": "benchmarks/models/v0.2.json", "v0.3": "model/grounder.json"}
 THRESHOLDS = [round(0.50 + 0.01 * i, 2) for i in range(50)]
 
 
@@ -60,7 +60,7 @@ def main() -> int:
         result["thresholds"][name] = {"shipped": g.threshold, "synthetic": sweep(outcomes(g, syn, False)),
                                       "androidcontrol": sweep(outcomes(g, real, True))}
         print(name, "done", file=sys.stderr)
-    g = Grounder(Scorer.load(MODELS["v0.2"]))
+    g = Grounder(Scorer.load(MODELS["v0.3"]))
     for c in real:
         best = float("inf")
         for _ in range(3):  # best of three: the cost of grounding, not of the machine's other work

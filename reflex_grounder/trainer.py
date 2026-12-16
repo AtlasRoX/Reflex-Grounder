@@ -140,11 +140,14 @@ DEFAULT_BOUNDS: dict[str, tuple[float, float]] = {
     "disabled": (-math.inf, -2.0),
     "offscreen": (-math.inf, -1.5),
     "role_mismatch": (-math.inf, 0.0),
-    "field_miss": (-math.inf, -1.0),
+    # typing goes into an input: a button that names the field ("Send message" for the message box) is never it
+    "field_miss": (-math.inf, -8.0),
     "exact": (0.0, math.inf),
     "focused": (0.0, 1.0),
     # a sentence about the action ("Save changes?") is never the control; dialogs that echo their button are too rare to teach it
     "passive_text": (-math.inf, -3.0),
+    # the element names an action the query does not ("Add to cart" when "cart" is asked): another control, not a wording of it
+    "extra_concept": (-math.inf, -3.0),
     # a word of the query the element lacks: "add alarm" must not land on "Add network" just because both add
     "missing_word": (-math.inf, -10.0),
 }
@@ -236,6 +239,25 @@ def pick_threshold(d: Dataset, w: np.ndarray, b: float, target: float, max_absen
     return 0.99
 
 
+def raise_for_sources(d: Dataset, w: np.ndarray, b: float, threshold: float, minimums: dict[str, float]) -> float:
+    """Raise [threshold] until each named source's validation precision reaches its minimum (real screens kept as careful as before
+    when the clean synthetic labels alone would allow a lower one); 0.99 at most."""
+    for src, low in sorted(minimums.items()):
+        part = d.subset(np.array([i for i, s in enumerate(d.sources) if s == src], np.int64))
+        if part.size == 0:
+            continue
+        best, conf = predictions(part, w, b)
+        right = (part.labels >= 0) & (best == part.labels)
+        t = threshold
+        while t < 0.99:
+            accepted = conf >= t
+            if accepted.sum() == 0 or (accepted & right).sum() / accepted.sum() >= low:
+                break
+            t = round(t + 0.01, 2)
+        threshold = max(threshold, t)
+    return threshold
+
+
 def split_by_app(d: Dataset, share: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(seed)
     apps = sorted(set(d.apps))
@@ -262,6 +284,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="pick the threshold without the validation samples of this source (one whose labels are noisy); repeatable")
     ap.add_argument("--source-weight", action="append", default=[], metavar="SOURCE=W",
                     help="loss weight of the samples of one source, e.g. androidcontrol=0.5 for noisy labels; repeatable")
+    ap.add_argument("--source-min-precision", action="append", default=[], metavar="SOURCE=P",
+                    help="raise the threshold until this source's validation precision is at least P, e.g. androidcontrol=0.98; repeatable")
     ap.add_argument("--l2", type=float, default=1e-3)
     ap.add_argument("--epochs", type=int, default=600)
     ap.add_argument("--lr", type=float, default=0.05)
@@ -290,6 +314,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.calibrate_exclude:
         calib = val_set.subset(np.array([i for i, src in enumerate(val_set.sources) if src not in set(a.calibrate_exclude)], np.int64))
     threshold = pick_threshold(calib, w, b, a.target_precision, a.max_absent_accept)
+    minimums = {k: float(v) for k, _, v in (x.partition("=") for x in a.source_min_precision)}
+    threshold = raise_for_sources(val_set, w, b, threshold, minimums)
     m_val = evaluate(val_set, w, b, threshold)
     m_train = evaluate(train_set, w, b, threshold)
     model = {
