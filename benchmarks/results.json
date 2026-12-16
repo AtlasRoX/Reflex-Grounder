@@ -1,0 +1,377 @@
+{
+ "prior": {
+  "threshold": 0.8,
+  "groups": {
+   "synthetic (unseen apps)": {
+    "absent": {
+     "n": 2701,
+     "top1": null,
+     "coverage": null,
+     "precision": null,
+     "absent_act": 0.0
+    },
+    "all": {
+     "n": 15000,
+     "top1": 0.9182,
+     "coverage": 0.638,
+     "precision": 0.999,
+     "absent_act": 0.0
+    },
+    "exact": {
+     "n": 2723,
+     "top1": 1.0,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "field": {
+     "n": 957,
+     "top1": 1.0,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "icon": {
+     "n": 672,
+     "top1": 0.7083,
+     "coverage": 0.6354,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "near": {
+     "n": 483,
+     "top1": 0.9814,
+     "coverage": 0.9296,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "prefix": {
+     "n": 2509,
+     "top1": 0.9438,
+     "coverage": 0.5002,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "role": {
+     "n": 338,
+     "top1": 1.0,
+     "coverage": 0.216,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "synonym": {
+     "n": 1985,
+     "top1": 0.7647,
+     "coverage": 0.727,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "typo": {
+     "n": 2632,
+     "top1": 0.9267,
+     "coverage": 0.1976,
+     "precision": 0.9848,
+     "absent_act": null
+    }
+   },
+   "androidcontrol test": {
+    "all": {
+     "n": 4436,
+     "top1": 0.7085,
+     "coverage": 0.4964,
+     "precision": 0.941,
+     "absent_act": null
+    },
+    "androidcontrol": {
+     "n": 4436,
+     "top1": 0.7085,
+     "coverage": 0.4964,
+     "precision": 0.941,
+     "absent_act": null
+    },
+    "test:IDD": {
+     "n": 2179,
+     "top1": 0.7109,
+     "coverage": 0.4883,
+     "precision": 0.9399,
+     "absent_act": null
+    },
+    "test:app_unseen": {
+     "n": 1752,
+     "top1": 0.7169,
+     "coverage": 0.512,
+     "precision": 0.9604,
+     "absent_act": null
+    },
+    "test:category_unseen": {
+     "n": 1952,
+     "top1": 0.7054,
+     "coverage": 0.502,
+     "precision": 0.9608,
+     "absent_act": null
+    },
+    "test:task_unseen": {
+     "n": 2226,
+     "top1": 0.7066,
+     "coverage": 0.5072,
+     "precision": 0.9416,
+     "absent_act": null
+    }
+   }
+  },
+  "latency_ms": {
+   "median": 0.794,
+   "p95": 3.311
+  }
+ },
+ "synthetic-only": {
+  "threshold": 0.8,
+  "groups": {
+   "synthetic (unseen apps)": {
+    "absent": {
+     "n": 2701,
+     "top1": null,
+     "coverage": null,
+     "precision": null,
+     "absent_act": 0.0
+    },
+    "all": {
+     "n": 15000,
+     "top1": 0.938,
+     "coverage": 0.8309,
+     "precision": 0.999,
+     "absent_act": 0.0
+    },
+    "exact": {
+     "n": 2723,
+     "top1": 1.0,
+     "coverage": 0.993,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "field": {
+     "n": 957,
+     "top1": 1.0,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "icon": {
+     "n": 672,
+     "top1": 0.6324,
+     "coverage": 0.4405,
+     "precision": 0.9933,
+     "absent_act": null
+    },
+    "near": {
+     "n": 483,
+     "top1": 0.9793,
+     "coverage": 0.9586,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "prefix": {
+     "n": 2509,
+     "top1": 0.9988,
+     "coverage": 0.9912,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "role": {
+     "n": 338,
+     "top1": 1.0,
+     "coverage": 0.8166,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "synonym": {
+     "n": 1985,
+     "top1": 0.7673,
+     "coverage": 0.7234,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "typo": {
+     "n": 2632,
+     "top1": 0.9848,
+     "coverage": 0.6079,
+     "precision": 0.995,
+     "absent_act": null
+    }
+   },
+   "androidcontrol test": {
+    "all": {
+     "n": 4436,
+     "top1": 0.7096,
+     "coverage": 0.5624,
+     "precision": 0.9462,
+     "absent_act": null
+    },
+    "androidcontrol": {
+     "n": 4436,
+     "top1": 0.7096,
+     "coverage": 0.5624,
+     "precision": 0.9462,
+     "absent_act": null
+    },
+    "test:IDD": {
+     "n": 2179,
+     "top1": 0.7035,
+     "coverage": 0.5544,
+     "precision": 0.9372,
+     "absent_act": null
+    },
+    "test:app_unseen": {
+     "n": 1752,
+     "top1": 0.7237,
+     "coverage": 0.5788,
+     "precision": 0.9539,
+     "absent_act": null
+    },
+    "test:category_unseen": {
+     "n": 1952,
+     "top1": 0.7157,
+     "coverage": 0.5686,
+     "precision": 0.9561,
+     "absent_act": null
+    },
+    "test:task_unseen": {
+     "n": 2226,
+     "top1": 0.7165,
+     "coverage": 0.5719,
+     "precision": 0.955,
+     "absent_act": null
+    }
+   }
+  },
+  "latency_ms": {
+   "median": 0.809,
+   "p95": 3.264
+  }
+ },
+ "v0.1": {
+  "threshold": 0.83,
+  "groups": {
+   "synthetic (unseen apps)": {
+    "absent": {
+     "n": 2701,
+     "top1": null,
+     "coverage": null,
+     "precision": null,
+     "absent_act": 0.0
+    },
+    "all": {
+     "n": 15000,
+     "top1": 0.9379,
+     "coverage": 0.7956,
+     "precision": 0.999,
+     "absent_act": 0.0
+    },
+    "exact": {
+     "n": 2723,
+     "top1": 1.0,
+     "coverage": 0.982,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "field": {
+     "n": 957,
+     "top1": 1.0,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "icon": {
+     "n": 672,
+     "top1": 0.6384,
+     "coverage": 0.4405,
+     "precision": 0.9933,
+     "absent_act": null
+    },
+    "near": {
+     "n": 483,
+     "top1": 0.9793,
+     "coverage": 0.9524,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "prefix": {
+     "n": 2509,
+     "top1": 0.9988,
+     "coverage": 0.99,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "role": {
+     "n": 338,
+     "top1": 1.0,
+     "coverage": 0.2189,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "synonym": {
+     "n": 1985,
+     "top1": 0.7673,
+     "coverage": 0.6962,
+     "precision": 1.0,
+     "absent_act": null
+    },
+    "typo": {
+     "n": 2632,
+     "top1": 0.9825,
+     "coverage": 0.554,
+     "precision": 0.9945,
+     "absent_act": null
+    }
+   },
+   "androidcontrol test": {
+    "all": {
+     "n": 4436,
+     "top1": 0.7205,
+     "coverage": 0.5708,
+     "precision": 0.9508,
+     "absent_act": null
+    },
+    "androidcontrol": {
+     "n": 4436,
+     "top1": 0.7205,
+     "coverage": 0.5708,
+     "precision": 0.9508,
+     "absent_act": null
+    },
+    "test:IDD": {
+     "n": 2179,
+     "top1": 0.7136,
+     "coverage": 0.5645,
+     "precision": 0.9418,
+     "absent_act": null
+    },
+    "test:app_unseen": {
+     "n": 1752,
+     "top1": 0.7334,
+     "coverage": 0.5833,
+     "precision": 0.9569,
+     "absent_act": null
+    },
+    "test:category_unseen": {
+     "n": 1952,
+     "top1": 0.7249,
+     "coverage": 0.5743,
+     "precision": 0.9589,
+     "absent_act": null
+    },
+    "test:task_unseen": {
+     "n": 2226,
+     "top1": 0.7282,
+     "coverage": 0.5786,
+     "precision": 0.9598,
+     "absent_act": null
+    }
+   }
+  },
+  "latency_ms": {
+   "median": 0.759,
+   "p95": 3.242
+  }
+ }
+}

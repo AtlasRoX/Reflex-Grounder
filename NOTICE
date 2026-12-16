@@ -1,0 +1,8 @@
+Reflex Grounder
+Copyright 2026 Ghostcache
+
+This product includes software developed by Ghostcache for the Eidas Android agent.
+
+The benchmark and training pipeline can read the AndroidControl dataset (Google Research,
+https://github.com/google-research/google-research/tree/master/android_control), which is
+distributed under the Apache License 2.0. The dataset itself is not included in this repository.

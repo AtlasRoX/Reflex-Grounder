@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reflex-grounder"
+version = "0.1.0"
+description = "Fast, local grounding of natural-language UI targets on Android accessibility trees: no LLM, under a millisecond per screen."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Ghostcache" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["android", "accessibility", "ui-grounding", "gui-agent", "phone-control", "androidcontrol"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/AtlasRoX/Reflex-Grounder"
+Issues = "https://github.com/AtlasRoX/Reflex-Grounder/issues"
+
+[project.optional-dependencies]
+train = ["numpy>=1.24"]
+
+[project.scripts]
+reflex-grounder-bench = "reflex_grounder.bench:main"
+
+[tool.setuptools.packages.find]
+include = ["reflex_grounder*"]
+
+[tool.setuptools.package-data]
+reflex_grounder = ["grounder.json"]

@@ -1,0 +1,144 @@
+{
+ "out": "build/m-w03.json",
+ "threshold": 0.83,
+ "apps_held_out": 2551,
+ "validation": {
+  "samples": 17276.0,
+  "top1": 0.9596046128500824,
+  "accepted": 0.7109284556610327,
+  "precision": 0.9923465233675297,
+  "coverage": 0.803163097199341,
+  "false_accept_on_absent": 0.0,
+  "loss": 0.18777595761561178,
+  "ece": 0.05201638459369024
+ },
+ "validation_by_source": {
+  "absent": {
+   "samples": 2101.0,
+   "accepted": 0.0,
+   "precision": 1.0,
+   "coverage": 0.0,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0661
+  },
+  "androidcontrol": {
+   "samples": 6050.0,
+   "top1": 0.9056,
+   "accepted": 0.7423,
+   "precision": 0.9797,
+   "coverage": 0.7273,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.06
+  },
+  "exact": {
+   "samples": 2172.0,
+   "top1": 1.0,
+   "accepted": 0.9779,
+   "precision": 1.0,
+   "coverage": 0.9779,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0122
+  },
+  "field": {
+   "samples": 725.0,
+   "top1": 1.0,
+   "accepted": 1.0,
+   "precision": 1.0,
+   "coverage": 1.0,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0213
+  },
+  "icon": {
+   "samples": 353.0,
+   "top1": 0.9462,
+   "accepted": 0.6771,
+   "precision": 1.0,
+   "coverage": 0.6771,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.1478
+  },
+  "near": {
+   "samples": 409.0,
+   "top1": 0.9829,
+   "accepted": 0.9535,
+   "precision": 1.0,
+   "coverage": 0.9535,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0474
+  },
+  "prefix": {
+   "samples": 1951.0,
+   "top1": 0.9979,
+   "accepted": 0.9795,
+   "precision": 1.0,
+   "coverage": 0.9795,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0145
+  },
+  "role": {
+   "samples": 284.0,
+   "top1": 1.0,
+   "accepted": 0.2042,
+   "precision": 1.0,
+   "coverage": 0.2042,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.1919
+  },
+  "synonym": {
+   "samples": 1186.0,
+   "top1": 1.0,
+   "accepted": 0.946,
+   "precision": 1.0,
+   "coverage": 0.946,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.0842
+  },
+  "typo": {
+   "samples": 2045.0,
+   "top1": 0.9941,
+   "accepted": 0.5976,
+   "precision": 0.9975,
+   "coverage": 0.5961,
+   "false_accept_on_absent": 0.0,
+   "ece": 0.2105
+  }
+ },
+ "train": {
+  "samples": 68980.0,
+  "top1": 0.9526618395108777,
+  "accepted": 0.7236445346477239,
+  "precision": 0.9875994150289481,
+  "coverage": 0.816827663910659,
+  "false_accept_on_absent": 0.0004636606004404776,
+  "loss": 0.1983009029534247,
+  "ece": 0.04002821309199686
+ },
+ "weights": {
+  "exact": 0.0,
+  "exact_hint": 0.381677,
+  "prefix": 2.323737,
+  "contains": 1.773221,
+  "contained": -0.676891,
+  "token_jaccard": 0.997344,
+  "token_recall": 2.368708,
+  "trigram": 6.077182,
+  "len_ratio": 1.187646,
+  "concept": 5.401367,
+  "concept_conflict": -4.0,
+  "resid": 4.545659,
+  "role_match": 3.515238,
+  "role_mismatch": -3.189891,
+  "actionable": 1.609661,
+  "field_fit": 1.223581,
+  "field_miss": -1.107049,
+  "disabled": -2.0,
+  "duplicate": -1.477522,
+  "area": -0.527154,
+  "empty_name": -0.632211,
+  "near": 5.205189,
+  "focused": 0.0,
+  "offscreen": -1.5,
+  "passive_text": -3.0,
+  "extra_concept": -0.692016
+ }
+}
