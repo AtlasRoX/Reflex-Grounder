@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/dependencies-none-brightgreen" alt="No dependencies">
-  <img src="https://img.shields.io/badge/model-v0.1-informational" alt="Model v0.1">
+  <img src="https://img.shields.io/badge/model-v0.2-informational" alt="Model v0.2">
 </p>
 
 # Reflex Grounder
@@ -17,7 +17,7 @@ Reflex Grounder finds the on-screen element a short phrase means: "Save", "the s
 It is the grounding stage of the phone-control engine in the Eidas Android agent, released on its own so that any Android agent
 can use it.
 
-- **Small:** a linear scorer over 26 named features. The model file is under 2 KB of JSON.
+- **Small:** a linear scorer over 27 named features. The model file is under 2 KB of JSON.
 - **Calibrated:** it returns a probability, plus a "none of these" option. Below the model's `minConfidence` it abstains, so the agent
   can ask its planner instead of tapping the wrong thing.
 - **Safe by design:** some weights have bounds that training cannot cross. These always push down:
@@ -53,17 +53,20 @@ Measured on data never used in training (details in [benchmarks/results.md](benc
 
 | | synthetic coverage | synthetic precision | acted when absent | AndroidControl test top1 | AndroidControl coverage | AndroidControl precision |
 |---|---|---|---|---|---|---|
-| prior (no training) | 0.638 | 0.999 | 0 | 0.709 | 0.496 | 0.941 |
-| synthetic-only | 0.831 | 0.999 | 0 | 0.710 | 0.562 | 0.946 |
-| **v0.1 (bundled)** | 0.796 | 0.999 | 0 | **0.721** | **0.571** | **0.951** |
+| prior (no training) | 0.646 | 1.000 | 0 | 0.687 | 0.505 | 0.940 |
+| v0.1 | 0.796 | 0.999 | 0 | 0.721 | **0.571** | 0.951 |
+| **v0.2 (bundled)** | **0.852** | **0.9998** | 0 | **0.730** | 0.556 | **0.959** |
 
 - **Synthetic:** 15,000 cases from apps never used in training, with exact labels.
 - **AndroidControl:** the 4,436 test-split click steps whose instruction names the target in words.
   - Precision there is a lower bound: a tap on a card's title counts as wrong when the human tapped the card's picture.
-  - On the app_unseen split, v0.1 reaches top1 0.733 and precision 0.957.
+  - On the app_unseen split, v0.2 reaches top1 0.757 and precision 0.974.
+- **v0.2 over v0.1:** a new feature, `missing_word`, stops a shared verb from carrying a different object ("Add Alarm" no
+  longer lands on "Add network"). It trades 1.5 points of real coverage for precision, and lifts synthetic typo coverage from
+  0.55 to 0.82.
 - **Coverage** is the share of cases the grounder acts on correctly. The rest go back to the planner, which is the point: it acts
   only when it is sure.
-- **Speed:** 1.9 ms median and 5.5 ms at the 95th percentile per real screen, in pure Python, including indexing the screen.
+- **Speed:** 2.0 ms median and 5.6 ms at the 95th percentile per real screen, in pure Python, including indexing the screen.
   Time grows linearly with the number of elements.
 
 The threshold sets the trade-off. Raising it buys precision with coverage:
@@ -130,9 +133,9 @@ Missing fields count as false or empty.
 
 ## How it works
 
-<p align="center"><img src="docs/images/how-it-works.png" alt="Pipeline: query and screen, screen index, 26 features, score, act or ask the planner" width="100%"></p>
+<p align="center"><img src="docs/images/how-it-works.png" alt="Pipeline: query and screen, screen index, 27 features, score, act or ask the planner" width="100%"></p>
 
-Each candidate element gets 26 features in [0, 1]:
+Each candidate element gets 27 features in [0, 1]:
 
 - **Text match:** exact, prefix, contains, token overlap, trigram similarity for typos.
 - **Meaning:** a concept table (`ok`/`okay`/`confirm`, `settings`/`preferences`, ...) with whole-word matching.
@@ -141,12 +144,13 @@ Each candidate element gets 26 features in [0, 1]:
 - **Resource ids:** for icon-only controls.
 - **Role:** match or mismatch, actionable, field fit.
 - **Layout:** distance to a `near` label. In lists, a control belongs to the row title above it.
-- **Penalties:** disabled, off screen, duplicated, passive text that only talks about the action.
+- **Penalties:** disabled, off screen, duplicated, passive text that only talks about the action, and query words the element
+  does not carry (`missing_word`). A misspelt, shortened or synonymous word still counts as carried.
 
 The score is `bias + w·x`. A softmax runs over all candidates plus a fixed "none" option with logit 0. A text that only repeats the
 name of the tappable row around it is merged into that row, so the two do not split the probability.
 
-Feature names, order and set id (`g1-39f797af`) are in `reflex_grounder/features.py`. A model file names the set it was trained on.
+Feature names, order and set id (`g1-e222a920`) are in `reflex_grounder/features.py`. A model file names the set it was trained on.
 
 <p align="center"><img src="docs/images/weights.png" alt="Weight of each feature in the released model" width="75%"></p>
 

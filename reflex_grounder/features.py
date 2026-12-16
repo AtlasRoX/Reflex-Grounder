@@ -10,12 +10,13 @@ import math
 from dataclasses import dataclass
 
 from . import text as tn
-from .concepts import concepts_of, opposed
+from .concepts import concepts_of, opposed, phrases_of
 
 NAMES: list[str] = [
     "exact", "exact_hint", "prefix", "contains", "contained", "token_jaccard", "token_recall", "trigram", "len_ratio",
     "concept", "concept_conflict", "resid", "role_match", "role_mismatch", "actionable", "field_fit", "field_miss", "disabled",
     "duplicate", "area", "empty_name", "near", "focused", "offscreen", "passive_text", "extra_concept",
+    "missing_word",
 ]
 SIZE = len(NAMES)
 
@@ -56,6 +57,9 @@ class QueryIndex:
         self.role = r or None
         n = tn.normalize(q.near) if q.near is not None else ""
         self.near = n or None
+        # the words that must be found on the target: the query's words less fillers
+        self.content = [t for t in self.tokens if t not in FILLER]
+        self.phrases = phrases_of(self.norm)
 
 
 def actionable(e: dict) -> bool:
@@ -105,6 +109,9 @@ class ElementText:
         if not self.norm and self.hint is None:
             c |= concepts_of(" ".join(tn.id_tokens(e.get("resourceId"))))
         self.concepts = c
+        self.words = self.tokens | self.id_tokens
+        # name and hint without spaces, so "wifi" is found in "Wi-Fi" ("wi fi")
+        self.squashed = self.norm.replace(" ", "") + " " + (self.hint or "").replace(" ", "")
 
 
 def _height(e: dict) -> int:
@@ -237,4 +244,40 @@ def compute(q: QueryIndex, e: ElementText, screen: ScreenIndex) -> list[float]:
     out[23] = _b(not (0.0 <= cx(el) <= 999.0) or not (0.0 <= cy(el) <= 999.0))
     out[24] = _b(passive)
     out[25] = _b(any(c not in q.concepts for c in e.concepts))
+    out[26] = _missing(q, e)
     return out
+
+
+# Words that name no target: articles, possessives and widget words a planner adds ("the Save button").
+FILLER = frozenset({"the", "a", "an", "to", "of", "for", "my", "your", "this", "that", "button", "btn", "icon"})
+
+
+def _missing(q: QueryIndex, e: ElementText) -> float:
+    """Share of the query's content words the element does not carry.
+
+    A word counts as carried when the element's name, hint or resource id has it, starts with it, contains it once spaces are
+    dropped, or differs from it by one slip, or when it is part of a phrase naming a concept the element shares ("log in" for
+    "Sign in"). An input asked for by its label, and an element with no words of its own (found through a label), score 0: the
+    query names the label, not the element.
+    """
+    if q.query.field or not q.content or (not e.norm and e.hint is None):
+        return 0.0
+    explained: set[str] = set()
+    for phrase, concept in q.phrases:
+        if concept in e.concepts:
+            explained.update(tn.tokens_of_normalized(phrase))
+    miss = sum(1 for t in q.content if t not in explained and not _carried(t, e))
+    return miss / len(q.content)
+
+
+def _carried(t: str, e: ElementText) -> bool:
+    if t in e.words:
+        return True
+    if len(t) >= 3 and t in e.squashed:
+        return True
+    for u in e.words:
+        if len(t) >= 3 and len(u) >= 3 and (u.startswith(t) or t.startswith(u)):
+            return True
+        if len(t) >= 4 and len(u) >= 4 and tn.one_slip(t, u):
+            return True
+    return False

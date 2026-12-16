@@ -11,9 +11,13 @@ from __future__ import annotations
 
 import glob
 import json
+from pathlib import Path
+
 import os
 import statistics
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reflex_grounder.trainer import DEFAULT_BOUNDS  # noqa: E402
 
 import matplotlib
 
@@ -37,7 +41,11 @@ INK, INK2, INK3 = "#191919", "#5f6368", "#9aa0a6"
 GRID, RULE, SURFACE = "#eceff3", "#d5dae1", "#ffffff"
 CARD, CARD_EDGE = "#f8f9fb", "#dfe3e8"
 NAVY, NAVY2, NAVY_EDGE, NAVY_TEXT, NAVY_MUTED, GLOW = "#0b1726", "#13243a", "#2d4a70", "#dce6f3", "#8aa3c2", "#7fb6f2"
-MODELS = [("v0.1", "v0.1 (released)", BLUE), ("synthetic-only", "synthetic-only", ORANGE), ("prior", "prior (no training)", AQUA)]
+MODELS = [("v0.2", "v0.2 (released)", BLUE), ("v0.1", "v0.1", ORANGE), ("prior", "prior (no training)", AQUA)]
+RELEASED = MODELS[0][0]
+_MODEL = json.loads(Path("model/grounder.json").read_text(encoding="utf-8"))
+N_FEATURES = len(_MODEL["features"])
+THRESHOLD = _MODEL["minConfidence"]
 
 # ---------------------------------------------------------------- type
 
@@ -171,7 +179,7 @@ def banner() -> None:
     ax.text(0.53, 1.56, "Find the element a phrase means on any Android screen.", fontsize=13.5, color="#c9d6e8", va="center")
     ax.text(0.53, 1.23, "Local and calibrated. About 2 ms per screen, no LLM, no GPU.", fontsize=13.5, color="#c9d6e8", va="center")
     x = 0.53
-    for chip in ("26 features", "2 KB model", "pure Python", "Apache 2.0"):
+    for chip in (f"{N_FEATURES} features", "2 KB model", "pure Python", "Apache 2.0"):
         t = ax.text(0, 0, chip, fontsize=11)
         fig.canvas.draw()
         tw = t.get_window_extent().width / fig.dpi
@@ -244,10 +252,10 @@ def how_it_works() -> None:
     card(ax, xs[0], y_bot, cw, ch, "Screen", ["accessibility tree:", "role, name, bounds, id"], accent=INK3)
     card(ax, xs[1], ymid - ch2 / 2, cw, ch2, "Screen index", ["a row and its title", "are one target;", "captions name fields;",
                                                              "list rows own buttons"], accent=BLUE)
-    card(ax, xs[2], ymid - ch2 / 2, cw, ch2, "26 features", ["text match, typos", "meaning (concepts)", "role, layout, near",
+    card(ax, xs[2], ymid - ch2 / 2, cw, ch2, f"{N_FEATURES} features", ["text match, typos", "meaning (concepts)", "role, layout, near",
                                                             "penalties"], accent=BLUE)
     card(ax, xs[3], ymid - ch2 / 2, sw, ch2, "Score", ["b + w · x", "softmax over", 'all + "none"'], accent=BLUE)
-    card(ax, xs[4], y_top, sw, ch, "Act", ["p ≥ 0.83:", "tap or type"], accent=AQUA)
+    card(ax, xs[4], y_top, sw, ch, "Act", [f"p ≥ {THRESHOLD:.2f}:", "tap or type"], accent=AQUA)
     card(ax, xs[4], y_bot, sw, ch, "Ask planner", ["not sure, or", "target absent"], accent=ORANGE)
     arrow(ax, (xs[0] + cw, y_top + ch / 2), (xs[1], ymid + 0.35))
     arrow(ax, (xs[0] + cw, y_bot + ch / 2), (xs[1], ymid - 0.35))
@@ -255,7 +263,7 @@ def how_it_works() -> None:
     arrow(ax, (xs[2] + cw, ymid), (xs[3], ymid))
     arrow(ax, (xs[3] + sw, ymid + 0.3), (xs[4], y_top + ch / 2))
     arrow(ax, (xs[3] + sw, ymid - 0.3), (xs[4], y_bot + ch / 2))
-    ax.text(WIDTH / 2, 0.1, "About 2 ms per screen in pure Python.   The model is 27 numbers.   Kotlin and Python compute identical features.",
+    ax.text(WIDTH / 2, 0.1, f"About 2 ms per screen in pure Python.   The model is {N_FEATURES + 1} numbers.   Kotlin and Python compute identical features.",
             ha="center", fontsize=T_NOTE, color=INK2)
     save(fig, "how-it-works.png")
 
@@ -331,10 +339,10 @@ def tradeoff(curves: dict) -> None:
             ax.plot([p["coverage"] for p in pts], [p["precision"] for p in pts], color=color, linewidth=2.4, zorder=3)
             ship = next(p for p in pts if abs(p["threshold"] - curves["thresholds"][key]["shipped"]) < 1e-9)
             ax.scatter([ship["coverage"]], [ship["precision"]], s=70, color=color, edgecolor=SURFACE, linewidth=2.2, zorder=5)
-            if key == "v0.1":
+            if key == RELEASED:
                 below = data == "androidcontrol"
-                ax.annotate(f"v0.1 ships at {ship['threshold']:.2f}", (ship["coverage"], ship["precision"]),
-                            xytext=(-70, -90) if below else (-30, -70), textcoords="offset points", fontsize=T_NOTE, color=INK,
+                ax.annotate(f"{RELEASED} ships at {ship['threshold']:.2f}", (ship["coverage"], ship["precision"]),
+                            xytext=(40, 38) if below else (-30, -70), textcoords="offset points", fontsize=T_NOTE, color=INK,
                             ha="center" if below else "right", va="center",
                             arrowprops={"arrowstyle": "-", "color": INK3, "linewidth": 1, "shrinkA": 2, "shrinkB": 6})
         ax.set_title(title, loc="left", fontsize=T_BODY, color=INK, pad=12, weight="semibold")
@@ -362,7 +370,7 @@ def kinds(results: dict) -> None:
     for i, (key, _, color) in enumerate(MODELS):
         vals = [results[key]["groups"]["synthetic (unseen apps)"][k]["coverage"] for k in order]
         ax.barh(y + (1 - i) * hgt, vals, hgt, color=color, edgecolor=SURFACE, linewidth=1.6, zorder=3)
-        if key == "v0.1":
+        if key == RELEASED:
             for yi, v in zip(y, vals):
                 ax.text(v + 0.012, float(yi) + hgt, f"{v:.2f}", va="center", fontsize=T_NOTE - 0.5, color=INK2)
     ax.set_yticks(y, [names[k] for k in order], fontsize=T_SMALL, color=INK)
@@ -376,7 +384,7 @@ def kinds(results: dict) -> None:
 
 
 def weights(model: dict) -> None:
-    bounded = {"concept_conflict", "disabled", "offscreen", "role_mismatch", "field_miss", "exact", "focused", "passive_text"}
+    bounded = set(DEFAULT_BOUNDS)  # the trainer's safety bounds, so the figure cannot drift from them
     pairs = sorted(zip(model["features"], model["weights"]), key=lambda p: p[1])
     fig, ax = plt.subplots(figsize=(WIDTH, 8.2))
     top = heading(fig, "What the released model learned",
@@ -394,7 +402,7 @@ def weights(model: dict) -> None:
         ax.text(v + (-0.1 if v < 0 else 0.1), float(yi), f"{v:+.2f}" if v else "0", va="center", ha="right" if v < 0 else "left",
                 fontsize=T_NOTE - 0.5, color=INK2)
     ax.axvline(0, color=INK3, linewidth=1.2, zorder=4)
-    ax.set_xlim(min(vals) - 1.0, max(vals) + 1.0)
+    ax.set_xlim(min(vals) - 1.6, max(vals) + 1.0)
     ax.set_ylim(-0.7, len(pairs) - 0.3)
     ax.grid(axis="y", visible=False)
     ax.spines["left"].set_visible(False)

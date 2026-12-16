@@ -28,6 +28,8 @@ PRIOR_WEIGHTS = {
     "field_fit": 2.5, "field_miss": -5.0, "disabled": -2.5,
     "duplicate": -1.0, "area": -1.5, "empty_name": -1.0, "near": 4.0, "focused": 0.3, "offscreen": -3.0,
     "passive_text": -4.0, "extra_concept": -1.0,
+    # half the query's words missing ("add alarm" vs "Add network") must sink a shared verb
+    "missing_word": -10.0,
 }
 PRIOR_BIAS = -3.5
 

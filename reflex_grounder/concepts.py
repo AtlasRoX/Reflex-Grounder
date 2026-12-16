@@ -88,11 +88,16 @@ def _negated(padded: str, start: int, taken: list[bool]) -> bool:
 
 
 def concepts_of(normalized: str) -> set[str]:
+    return {c for _, c in phrases_of(normalized)}
+
+
+def phrases_of(normalized: str) -> list[tuple[str, str]]:
+    """The phrases of normalized text that name a concept, each with that concept, in table order; negated phrases are left out."""
     if not normalized:
-        return set()
+        return []
     padded = f" {normalized} "
     taken = [False] * len(padded)
-    out: dict[str, None] = {}
+    out: list[tuple[str, str]] = []
     for text, concept in _PHRASES:
         needle = f" {text} "
         frm = 0
@@ -106,9 +111,9 @@ def concepts_of(normalized: str) -> set[str]:
                 for i in range(start, end):
                     taken[i] = True
                 if not _negated(padded, start, taken):
-                    out[concept] = None
+                    out.append((text, concept))
             frm = at + 1
-    return set(out)
+    return out
 
 
 def opposed(a: set[str], b: set[str]) -> bool:

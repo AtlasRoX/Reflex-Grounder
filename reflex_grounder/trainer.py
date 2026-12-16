@@ -145,6 +145,8 @@ DEFAULT_BOUNDS: dict[str, tuple[float, float]] = {
     "focused": (0.0, 1.0),
     # a sentence about the action ("Save changes?") is never the control; dialogs that echo their button are too rare to teach it
     "passive_text": (-math.inf, -3.0),
+    # a word of the query the element lacks: "add alarm" must not land on "Add network" just because both add
+    "missing_word": (-math.inf, -10.0),
 }
 
 
